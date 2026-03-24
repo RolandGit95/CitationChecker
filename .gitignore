@@ -1,0 +1,30 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+data/
+
+# mypy
+.mypy_cache/
+
+# Generated outputs
+*_corrected.bib
+*_corrected_corrected.bib
+*_llm_log_*.json
+report.md
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
