@@ -1,23 +1,26 @@
 # Citation Checker
 
-Two tools for validating and repairing BibTeX files, both sharing the same
-dark-themed (Catppuccin Mocha) review GUI:
+## Motivation
 
-1. **LLM Citation Checker** (`llm_citation_checker.py`) — validates entries
-   with Google Gemini + web-search grounding.
-2. **DOI API Checker** (`doi_api_caller.py`) — repairs entries by fetching
+Reference managers like Zotero or Mendeley often fail to capture correct BibTeX
+metadata when importing papers via their browser add-ons — missing fields, wrong
+publication dates, garbled author names, or incomplete journal titles are
+surprisingly common. If left unchecked, these errors silently propagate into your
+manuscript's bibliography. This tool exists to catch and fix those issues: point
+it at your project's `.bib` file and let it verify every entry against
+authoritative online sources so you can review and correct mistakes before
+submitting.
+
+## Overview
+
+Two tools for validating and repairing BibTeX files, both sharing the same review GUI:
+
+1. **DOI API Checker** (`doi_api_caller.py`) — repairs entries by fetching
    authoritative metadata from doi.org.
+2. **LLM Citation Checker** (`llm_citation_checker.py`) — validates entries
+   with Google Gemini + web-search grounding.
 
 ## What They Do
-
-### LLM Citation Checker
-
-- Parses a `.bib` file with `bibtexparser`
-- Sends each entry to Gemini (sequentially or in parallel)
-- Searches the web for the paper and compares online metadata to the local BibTeX entry
-- Returns differences, missing required fields, warnings, and a confidence rating
-- Opens the interactive review GUI where you accept or decline corrections per field
-- Writes a corrected copy of the BibTeX file — the original is never modified
 
 ### DOI API Checker
 
@@ -28,18 +31,27 @@ dark-themed (Catppuccin Mocha) review GUI:
 - Writes a corrected copy — the original is never modified
 - Entries without a DOI are skipped
 
+### LLM Citation Checker
+
+- Parses a `.bib` file with `bibtexparser`
+- Sends each entry to Gemini (sequentially or in parallel)
+- Searches the web for the paper and compares online metadata to the local BibTeX entry
+- Returns differences, missing required fields, warnings, and a confidence rating
+- Opens the interactive review GUI where you accept or decline corrections per field
+- Writes a corrected copy of the BibTeX file — the original is never modified
+
 ## GUI Workflow
 
-Both tools share the same dark-themed (Catppuccin Mocha) tkinter interface.
+Both tools share the same tkinter interface.
 
 ### Start Dialogs
 
 Each tool has its own start dialog, launched automatically:
 
-- **LLM Citation Checker** — browse for a `.bib` file, choose lookup strategy
-  (DOI or title), set parallel workers (1–32).
 - **DOI API Checker** — browse for a `.bib` file, set the request delay
   (seconds between doi.org calls, default 0.5 s).
+- **LLM Citation Checker** — browse for a `.bib` file, choose lookup strategy
+  (DOI or title), set parallel workers (1–32).
 
 ### Review Window (shared)
 
@@ -58,8 +70,8 @@ Opens after checking/fetching finishes. Features:
 
 ```text
 CitationChecker/
-├── llm_citation_checker.py       # LLM checker CLI entry point
 ├── doi_api_caller.py             # DOI API checker CLI entry point
+├── llm_citation_checker.py       # LLM checker CLI entry point
 ├── checker/
 │   ├── config.py                 # constants, field aliases, helpers
 │   ├── llm.py                    # prompt building + Gemini interaction
@@ -102,39 +114,6 @@ GEMINI_API_KEY=your_api_key_here
 
 ## Usage
 
-### LLM Citation Checker
-
-#### GUI mode (default)
-
-```bash
-python llm_citation_checker.py
-```
-
-Opens the start dialog where you can browse for a `.bib` file and configure options.
-You can also pre-fill the file path:
-
-```bash
-python llm_citation_checker.py references.bib
-```
-
-#### CLI-only mode
-
-```bash
-python llm_citation_checker.py references.bib --no-gui
-```
-
-Skips both GUI dialogs and uses a text-based Y/n prompt for corrections instead.
-
-#### Additional options
-
-```bash
-python llm_citation_checker.py references.bib --output report.md   # write Markdown report
-python llm_citation_checker.py references.bib --no-correct          # skip correction step
-python llm_citation_checker.py references.bib --lookup title        # search by title
-python llm_citation_checker.py references.bib --workers 4           # parallel requests
-python llm_citation_checker.py references.bib --model gemini-3-flash-preview
-```
-
 ### DOI API Checker
 
 #### GUI mode (default)
@@ -161,7 +140,53 @@ python doi_api_caller.py references.bib --no-gui
 python doi_api_caller.py references.bib --delay 1.0   # 1 s between requests
 ```
 
+### LLM Citation Checker
+
+#### GUI mode (default)
+
+```bash
+python experimental_llm_citation_checker.py
+```
+
+Opens the start dialog where you can browse for a `.bib` file and configure options.
+You can also pre-fill the file path:
+
+```bash
+python experimental_llm_citation_checker.py references.bib
+```
+
+#### CLI-only mode
+
+```bash
+python experimental_llm_citation_checker.py references.bib --no-gui
+```
+
+Skips both GUI dialogs and uses a text-based Y/n prompt for corrections instead.
+
+#### Additional options
+
+```bash
+python experimental_llm_citation_checker.py references.bib --output report.md   # write Markdown report
+python experimental_llm_citation_checker.py references.bib --no-correct          # skip correction step
+python experimental_llm_citation_checker.py references.bib --lookup title        # search by title
+python experimental_llm_citation_checker.py references.bib --workers 4           # parallel requests
+python experimental_llm_citation_checker.py references.bib --model gemini-3-flash-preview
+```
+
 ## Command Line Options
+
+### DOI API Checker
+
+```text
+python doi_api_caller.py [bibfile] [options]
+
+positional arguments:
+  bibfile                 path to the .bib file (optional in GUI mode)
+
+options:
+  --delay SECONDS         seconds between DOI API requests (default: 0.5)
+  --no-gui                use text-based Y/n prompt instead of the GUI
+```
 
 ### LLM Citation Checker
 
@@ -177,19 +202,6 @@ options:
   --no-correct            skip the interactive correction step entirely
   --lookup {doi,title}    primary lookup field (default: doi)
   --workers N             number of parallel API requests (default: 1)
-  --no-gui                use text-based Y/n prompt instead of the GUI
-```
-
-### DOI API Checker
-
-```text
-python doi_api_caller.py [bibfile] [options]
-
-positional arguments:
-  bibfile                 path to the .bib file (optional in GUI mode)
-
-options:
-  --delay SECONDS         seconds between DOI API requests (default: 0.5)
   --no-gui                use text-based Y/n prompt instead of the GUI
 ```
 
